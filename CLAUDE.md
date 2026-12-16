@@ -61,11 +61,21 @@ These were tested on 2026-08-11, not assumed. Re-check before contradicting them
 
 ## Design decisions that are not obvious from the code
 
-- **The palette is the conversion reference's, not Sokofy's.** The build spec described the
-  colours as "the same tokens as Sokofy", but Sokofy is emerald/violet/amber. The hexes the
-  spec actually listed (`#EB2437` red, `#F6E3BB` tan, `#FFF6DB` cream) come from the
-  product-page reference image. Those hexes won, since they were stated explicitly and they
-  match the layout being copied. Typography (Oswald 700 + Lora) genuinely is shared.
+- **The storefront is styled as a bookshop (redesign, 2026-12-16).** Warm paper and ink,
+  Playfair Display for display type and labels, Lora for body, and one brick red
+  (`#A33A2A`) that still carries every buy action. This replaced the original conversion
+  palette (`#EB2437` red, tan, cream; Oswald uppercase). The `brand-*` token *names* were
+  kept on purpose, so the ~30 components using them changed colour without edits. Note
+  that `.font-heading` is now a serif: call sites that still add `uppercase tracking-wide`
+  render as small tracked capitals, which is intended. The admin panel shares the tokens,
+  so it picked up the new colours and fonts too.
+- **The homepage hero is a bookshelf** (`src/components/bookshelf`). Each product is a
+  cloth-bound spine; one stands face-out and choosing a spine turns it. Spine colour comes
+  from the book's *position* and size from its id (see `spine-style.ts`): hashing ids into
+  colours clumped. The server half renders prices (the currency module is server-only), the
+  client half only animates, so the homepage still prerenders. The hero uses
+  `overflow-clip`, not `overflow-hidden`: the window-light layer hangs off the edge, and a
+  hidden-overflow box can still be scrolled, so focusing a spine slid the hero sideways.
 - **The product page is a sales page, not a shop page.** Sokofy's product page is a
   conventional gallery-plus-buy-panel. Docsy's follows the conversion reference:
   announcement bar → hero with proof, benefits and CTA → story blocks → how-it-works →

@@ -4,36 +4,36 @@
 
 @layer base {
   :root {
-    /* Docsy palette, from the conversion reference.
-       One accent hue carries all action — the red CTA. The tan and cream are
-       structural: they band the page into sections so a long sales page still
-       reads as chapters rather than one endless scroll. Nothing else is
-       coloured, which is what lets the CTA stay the only thing shouting. */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 8%; /* #151515 */
+    /* Docsy palette — the bookshop redesign.
+       Warm paper for the page, ink for type, one brick red for every buy
+       action. Nothing else is saturated: the coloured spines on the homepage
+       shelf are the decoration, so the chrome around them stays quiet and the
+       red CTA is still the only thing asking to be clicked. */
+    --background: 42 50% 96%; /* #FBF7EF paper */
+    --foreground: 26 26% 13%; /* #2A2019 ink */
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 8%;
+    --card: 40 60% 98%;
+    --card-foreground: 26 26% 13%;
 
-    /* #EB2437 — every buy action, and nothing else. */
-    --primary: 354 83% 53%;
+    /* #A33A2A — every buy action, and nothing else. */
+    --primary: 8 59% 40%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 45 100% 93%; /* #FFF6DB cream */
-    --secondary-foreground: 0 0% 8%;
+    --secondary: 41 58% 93%; /* #F7F0E2 */
+    --secondary-foreground: 26 26% 13%;
 
-    --muted: 40 20% 96%;
-    --muted-foreground: 0 0% 40%;
+    --muted: 38 35% 92%;
+    --muted-foreground: 28 12% 38%;
 
-    --accent: 41 77% 85%; /* #F6E3BB tan */
-    --accent-foreground: 0 0% 8%;
+    --accent: 38 50% 84%; /* #EADCC2 aged paper */
+    --accent-foreground: 26 26% 13%;
 
     --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 36 22% 88%;
-    --input: 36 18% 84%;
-    --ring: 354 83% 53%;
+    --border: 36 30% 84%;
+    --input: 36 24% 80%;
+    --ring: 8 59% 40%;
 
     --radius: 0.5rem;
   }
@@ -44,9 +44,9 @@
 
   body {
     @apply bg-background antialiased;
-    /* #373737 — body copy is deliberately lighter than the #151515 headings.
-       The reference leans on that two-step contrast rather than on weight. */
-    color: #373737;
+    /* Body ink is a step lighter than heading ink; that two-step contrast does
+       the work weight would otherwise have to. */
+    color: #4d4136;
     font-family: var(--font-lora), Georgia, serif;
     text-rendering: optimizeLegibility;
   }
@@ -57,20 +57,22 @@
   h4,
   h5,
   h6 {
-    font-family: var(--font-oswald), 'Arial Narrow', sans-serif;
-    color: #151515;
-    @apply font-bold uppercase tracking-tight;
+    font-family: var(--font-display), Georgia, serif;
+    color: #2a2019;
+    /* A book-jacket serif in sentence case. The old condensed uppercase
+       headlines shouted; this face is meant to be read, not scanned. */
+    @apply font-medium tracking-[-0.01em];
   }
 
-  /* Oswald is condensed — cramped at paragraph sizes, but it earns its keep on
-     labels, prices, buttons and eyebrows, where the narrow width buys room.
-     Anything wearing .font-heading opts in. */
+  /* Labels, prices, buttons and eyebrows. Many call sites still pair this with
+     `uppercase tracking-wide` from the old condensed face; in this serif that
+     reads as the small tracked capitals of a title page, which is intended. */
   .font-heading {
-    font-family: var(--font-oswald), 'Arial Narrow', sans-serif;
+    font-family: var(--font-display), Georgia, serif;
   }
 
   ::selection {
-    background: rgb(235 36 55 / 0.16);
+    background: rgb(163 58 42 / 0.16);
   }
 }
 
@@ -129,5 +131,131 @@
   }
   .prose-sales p + p {
     @apply mt-5;
+  }
+}
+
+/* ------------------------------------------------------------------ shelf
+   The homepage bookshelf (src/components/bookshelf). Kept here rather than as
+   Tailwind arbitrary values because the pieces depend on each other: the book
+   box transitions its size while the cover inside it turns on its hinge, and
+   both have to run on the same clock or the cover visibly overlaps its
+   neighbours mid-turn. */
+@layer components {
+  /* Books are laid out at desktop size and scaled as a whole on phones, so the
+     spine titles and cover type shrink with them instead of overflowing. */
+  .shelf-scale {
+    --s: 0.7;
+  }
+  @media (min-width: 640px) {
+    .shelf-scale {
+      --s: 1;
+    }
+  }
+
+  .book {
+    width: calc(var(--w) * var(--s));
+    height: calc(var(--h) * var(--s));
+    transition:
+      width 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .book > * {
+    width: var(--w);
+    height: var(--h);
+    inset: auto auto 0 0;
+    transform: scale(var(--s));
+    transform-origin: bottom left;
+  }
+  .decor {
+    zoom: var(--s);
+  }
+
+  /* Rounded cloth: dark at both edges, a soft highlight a third of the way in. */
+  .spine {
+    background-image: linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.28) 0%,
+      rgb(0 0 0 / 0.04) 10%,
+      rgb(255 255 255 / 0.16) 30%,
+      rgb(255 255 255 / 0) 55%,
+      rgb(0 0 0 / 0.08) 85%,
+      rgb(0 0 0 / 0.3) 100%
+    );
+    box-shadow:
+      0 10px 16px -10px rgb(42 32 25 / 0.6),
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s;
+    animation: spine-in 0.45s ease-out both;
+  }
+  .book:hover .spine,
+  .spine:focus-visible {
+    transform: scale(var(--s)) translateY(-12px);
+    box-shadow:
+      0 22px 22px -12px rgb(42 32 25 / 0.5),
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+
+  /* The face-out book swings round on its spine as its box widens. At -78deg a
+     212px board projects to about a spine's width, so the turn starts where the
+     closed book was. */
+  .cover {
+    transform-style: preserve-3d;
+    animation: cover-turn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .cover-pages {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    right: -5px;
+    width: 6px;
+    border-radius: 0 2px 2px 0;
+    background: repeating-linear-gradient(90deg, #fbf6ea 0 1px, #e2d6bd 1px 2px);
+    box-shadow: 2px 0 3px rgb(0 0 0 / 0.15);
+  }
+
+  @keyframes cover-turn {
+    from {
+      transform: scale(var(--s)) rotateY(-78deg);
+      opacity: 0.4;
+    }
+    to {
+      transform: scale(var(--s)) rotateY(0deg);
+      opacity: 1;
+    }
+  }
+  @keyframes spine-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Morning light through a window, falling across the back wall. */
+  .reading-room {
+    background:
+      radial-gradient(60% 70% at 88% 0%, rgb(255 246 222 / 0.95), transparent 70%),
+      radial-gradient(50% 60% at 0% 100%, rgb(120 86 52 / 0.12), transparent 70%),
+      linear-gradient(180deg, #f5ecdc 0%, #efe2cb 100%);
+  }
+  .window-light {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 88px, rgb(120 86 52 / 0.5) 88px 100px),
+      repeating-linear-gradient(0deg, transparent 0 120px, rgb(120 86 52 / 0.5) 120px 132px);
+    transform: skewX(-24deg);
+    filter: blur(7px);
+    mask-image: radial-gradient(closest-side, black, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book,
+    .spine,
+    .cover {
+      transition: none;
+      animation: none;
+    }
   }
 }

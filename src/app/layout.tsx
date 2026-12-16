@@ -1,18 +1,19 @@
 import type { Metadata, Viewport } from 'next'
-import { Oswald, Lora } from 'next/font/google'
+import { Playfair_Display, Lora } from 'next/font/google'
 import './globals.css'
 
 /**
- * Oswald 700 for headlines and CTAs, per the reference. 400 and 500 come along
- * for eyebrows, labels and prices, which need the condensed face at a readable
- * weight. Every extra weight is another file on the critical path, and the
- * hero's LCP element is text — so the font payload, not any image, is what
- * gates first paint.
+ * Playfair Display for headlines, labels, prices and buttons — the
+ * high-contrast serif of a book jacket. 500 is the headline weight; 600 and 700
+ * hold up at the small tracked-capital sizes of eyebrows and buttons. Italic is
+ * for the single emphasised word in the hero. Every extra cut is another file
+ * on the critical path, and the hero's LCP element is text, so keep this short.
  */
-const oswald = Oswald({
+const display = Playfair_Display({
   subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  variable: '--font-oswald',
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-display',
   display: 'swap',
 })
 
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#EB2437',
+  themeColor: '#F7F0E2',
   width: 'device-width',
   initialScale: 1,
 }
@@ -55,7 +56,7 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${oswald.variable} ${lora.variable}`}>
+    <html lang="en" className={`${display.variable} ${lora.variable}`}>
       <head>
         {/*
           Applies the visitor's currency before first paint.
