@@ -28,9 +28,21 @@ export async function ProductCard({
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-lg border border-border bg-white shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cta"
+      className="group flex flex-col rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cta focus-visible:ring-offset-4 focus-visible:ring-offset-background"
     >
-      <div className="relative aspect-cover overflow-hidden bg-brand-cream">
+      {/* The cover as a bound book: a darker hinge down the left, the page block
+          on the fore-edge, and a lift on hover like a book drawn off a table. */}
+      <div className="relative mr-[6px] transition-transform duration-300 group-hover:-translate-y-1.5">
+        <span
+          aria-hidden
+          className="absolute inset-y-[5px] -right-[6px] w-[6px] rounded-r-[2px] bg-[repeating-linear-gradient(90deg,#fbf6ea_0_1px,#e2d6bd_1px_2px)] shadow-[2px_0_3px_rgb(0_0_0/0.12)]"
+        />
+      <div className="relative aspect-cover overflow-hidden rounded-l-[3px] rounded-r-[5px] bg-brand-tan shadow-book transition-shadow duration-300 group-hover:shadow-[0_26px_34px_-14px_rgb(42_32_25/0.5),0_6px_10px_-6px_rgb(42_32_25/0.3)]">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[14px] bg-gradient-to-r from-black/35 via-black/10 to-transparent"
+        />
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[10px] z-10 w-px bg-white/25" />
         <WishlistButton productId={product.id} saved={savedInWishlist} />
         {cover ? (
           <Image
@@ -50,25 +62,26 @@ export async function ProductCard({
         )}
 
         {off !== null && (
-          <Badge variant="cta" className="absolute left-3 top-3">
+          <Badge variant="cta" className="absolute left-5 top-3 z-10">
             {off}% off
           </Badge>
         )}
         {product.is_featured && off === null && (
-          <Badge variant="dark" className="absolute left-3 top-3">
+          <Badge variant="dark" className="absolute left-5 top-3 z-10">
             Featured
           </Badge>
         )}
       </div>
+      </div>
 
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col px-1 pt-4">
         {product.file_type && (
-          <p className="font-heading text-[11px] font-bold uppercase tracking-wider text-brand-body/70">
+          <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.24em] text-brand-gold">
             {fileTypeLabel(product.file_type)}
           </p>
         )}
 
-        <h3 className="mt-1 line-clamp-2 text-base leading-snug transition-colors group-hover:text-brand-cta">
+        <h3 className="mt-1.5 line-clamp-2 text-[17px] leading-snug transition-colors group-hover:text-brand-cta">
           {product.title}
         </h3>
 
@@ -88,7 +101,7 @@ export async function ProductCard({
           <Price
             usd={product.price}
             rates={rates}
-            className="font-heading text-xl font-bold text-brand-heading"
+            className="font-heading text-lg font-semibold text-brand-heading"
           />
           {product.compare_at_price && product.compare_at_price > product.price && (
             <Price

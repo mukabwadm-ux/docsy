@@ -48,18 +48,29 @@ const config: Config = {
           foreground: 'hsl(var(--card-foreground))',
         },
         /**
-         * The Docsy palette, straight from the conversion reference.
-         * Exposed as literal hexes (not HSL vars) so the values in the build
-         * spec and the values in the markup are the same string — one place to
-         * check when a colour looks off.
+         * The Docsy palette — the bookshop redesign.
+         *
+         * Warm paper and ink, with one brick red that still carries every buy
+         * action. The token names are unchanged from the original palette so
+         * the ~30 components that use them moved over without edits: `tan` is
+         * now aged paper, `cream` is the page, `heading` is ink.
+         * Literal hexes (not HSL vars) so the value in the markup and the value
+         * here are the same string.
          */
         brand: {
-          cta: '#EB2437',
-          accent: '#E4340C',
-          tan: '#F6E3BB',
-          cream: '#FFF6DB',
-          heading: '#151515',
-          body: '#373737',
+          cta: '#A33A2A',
+          accent: '#8A2E20',
+          tan: '#EADCC2',
+          cream: '#F7F0E2',
+          heading: '#2A2019',
+          body: '#4D4136',
+          gold: '#B88A3E',
+        },
+        /** Shelf timber, from the plank's lit top face down to its shadowed lip. */
+        wood: {
+          light: '#D9B98C',
+          DEFAULT: '#B98E5E',
+          dark: '#7A5634',
         },
       },
       borderRadius: {
@@ -68,13 +79,14 @@ const config: Config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       fontFamily: {
-        heading: ['var(--font-oswald)', 'Arial Narrow', 'sans-serif'],
+        heading: ['var(--font-display)', 'Georgia', 'serif'],
         body: ['var(--font-lora)', 'Georgia', 'serif'],
       },
       boxShadow: {
         card: '0 1px 2px 0 rgb(21 21 21 / 0.04), 0 1px 3px 0 rgb(21 21 21 / 0.06)',
         'card-hover': '0 12px 28px -8px rgb(21 21 21 / 0.16), 0 4px 8px -4px rgb(21 21 21 / 0.08)',
-        cta: '0 8px 20px -6px rgb(235 36 55 / 0.45)',
+        cta: '0 8px 20px -8px rgb(163 58 42 / 0.55)',
+        book: '0 18px 30px -12px rgb(42 32 25 / 0.45), 0 4px 8px -4px rgb(42 32 25 / 0.25)',
       },
       keyframes: {
         'fade-up': {

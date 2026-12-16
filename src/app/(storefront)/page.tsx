@@ -1,19 +1,11 @@
 import Link from 'next/link'
-import {
-  ArrowRight,
-  BookOpen,
-  Download,
-  FileText,
-  LayoutTemplate,
-  Palette,
-  PenTool,
-  Sparkles,
-  Zap,
-} from 'lucide-react'
+import { ArrowRight, BookOpen, FileText, LayoutTemplate, Palette, PenTool, Sparkles } from 'lucide-react'
+import { Bookshelf } from '@/components/bookshelf'
 import { ProductGrid } from '@/components/product-grid'
 import { SearchAutocomplete } from '@/components/search-autocomplete'
 import { Button } from '@/components/ui/button'
 import { getCategoriesWithCounts, getFeaturedProducts, getLatestProducts } from '@/lib/queries'
+import type { Product } from '@/lib/types'
 
 export const revalidate = 60
 
@@ -27,147 +19,132 @@ const ICONS: Record<string, typeof BookOpen> = {
   sparkles: Sparkles,
 }
 
+/** More than this and the spines get too thin to read on a laptop. */
+const SHELF_SIZE = 11
+
 export default async function HomePage() {
   const [featured, latest, categories] = await Promise.all([
     getFeaturedProducts(8),
-    getLatestProducts(8),
+    getLatestProducts(12),
     getCategoriesWithCounts(),
   ])
 
-  // Before anything is featured, the row would render empty and the homepage
-  // would look broken on launch day. Fall back to whatever exists.
-  const heroRow = featured.length > 0 ? featured : latest
+  // The shelf shows the featured books first and tops up with the newest, so it
+  // looks full on launch day before anything has been marked featured.
+  const seen = new Set<string>()
+  const shelf: Product[] = []
+  for (const p of [...featured, ...latest]) {
+    if (shelf.length >= SHELF_SIZE || seen.has(p.id)) continue
+    seen.add(p.id)
+    shelf.push(p)
+  }
+
   const hasCatalog = latest.length > 0
+  const heroRow = featured.length > 0 ? featured : latest
 
   return (
     <>
-      {/* ---------------------------------------------------------- hero */}
-      <section className="border-b border-brand-tan bg-brand-cream">
-        <div className="container grid items-center gap-10 py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-20">
-          <div>
-            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-brand-cta">
-              Digital downloads · Instant access
+      {/* ------------------------------------------------- reading room */}
+      {/* overflow-clip, not -hidden: the window light hangs off the right edge, and
+          an overflow-hidden box is still scrollable, so focusing a spine scrolled
+          the whole hero sideways by the overhang. */}
+      <section className="reading-room relative overflow-clip border-b border-wood/30">
+        <div aria-hidden className="window-light pointer-events-none absolute -right-24 -top-10 h-[520px] w-[620px] opacity-[0.16]" />
+
+        <div className="container relative pb-12 pt-10 sm:pt-14">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand-heading/10 bg-white/60 px-3.5 py-1 font-heading text-xs text-brand-heading shadow-sm backdrop-blur">
+              Docsy
+              <span className="h-3 w-px bg-brand-heading/20" aria-hidden />
+              <span className="text-brand-body/80">The shelf</span>
             </p>
 
-            <h1 className="mt-4 text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
-              Templates and guides
-              <br />
-              you can use today
+            <h1 className="mt-5 text-[40px] leading-[1.05] sm:text-6xl lg:text-[68px]">
+              The <em className="font-medium italic text-brand-cta">Working</em> Shelf
             </h1>
 
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-brand-body">
-              No fluff, no 300-page theory. Every Docsy product is a finished tool — fill it in,
-              swap your logo, ship it. Buy once, download instantly, keep it forever.
+            <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-brand-body">
+              Playbooks and templates for the early mornings, the late nights, and everything
+              you&rsquo;re building in between.
             </p>
-
-            <div className="mt-8">
-              <SearchAutocomplete variant="hero" />
-            </div>
-
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-              {[
-                { icon: Zap, text: 'Instant download' },
-                { icon: Download, text: 'Lifetime access' },
-                { icon: Sparkles, text: 'Free updates' },
-              ].map(({ icon: Icon, text }) => (
-                <li
-                  key={text}
-                  className="flex items-center gap-2 font-heading text-sm font-bold uppercase tracking-wide text-brand-heading"
-                >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-cta text-white">
-                    <Icon className="h-3 w-3" strokeWidth={3} aria-hidden />
-                  </span>
-                  {text}
-                </li>
-              ))}
-            </ul>
           </div>
 
-          {/* Editorial stack rather than a stock photo — there is no single
-              product image that represents a whole catalog.
-
-              The three cards are positioned against this wrapper, so the wrapper
-              is given the cluster's own width (the mid card reaches 20rem, and
-              rotation carries it to ~20.8rem) instead of being left to stretch
-              across the whole grid track. Without an intrinsic width there is
-              nothing for justify-self-end to align, and the stack stays pinned
-              to the left edge of the track — right up against the copy. */}
-          <div className="relative hidden lg:block lg:w-[21rem] lg:justify-self-end">
-            <div className="absolute -left-4 top-8 h-64 w-52 rotate-[-8deg] rounded-lg border border-brand-tan bg-white shadow-card" />
-            <div className="absolute left-24 top-2 h-72 w-56 rotate-[5deg] rounded-lg border border-brand-tan bg-brand-tan/40 shadow-card" />
-            <div className="relative ml-10 flex h-80 w-64 flex-col justify-between rounded-lg border border-brand-heading/10 bg-white p-6 shadow-card-hover">
-              <div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-cta text-white">
-                  <FileText className="h-5 w-5" strokeWidth={2.5} aria-hidden />
-                </span>
-                <p className="mt-4 font-heading text-xs font-bold uppercase tracking-widest text-brand-body/70">
-                  Included
-                </p>
-                <ul className="mt-3 space-y-2 text-sm text-brand-body">
-                  {['Editable source files', 'Step-by-step guide', 'Commercial licence'].map((t) => (
-                    <li key={t} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-cta" />
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <p className="font-heading text-3xl font-bold text-brand-heading">$19+</p>
+          {shelf.length > 0 ? (
+            <div className="mt-6 sm:mt-8">
+              <Bookshelf products={shelf} featuredId={featured[0]?.id} />
             </div>
+          ) : (
+            <div className="mx-auto mt-12 max-w-md text-center">
+              <h2 className="text-2xl">The shelves are still being stocked</h2>
+              <p className="mt-3 text-brand-body">
+                No products are published yet. Add your first one from the admin panel and it
+                will appear here.
+              </p>
+              <Button asChild variant="outline" size="lg" className="mt-6">
+                <Link href="/admin">Go to admin</Link>
+              </Button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------- the desk */}
+      <section className="border-b border-border bg-brand-cream/70">
+        <div className="container flex flex-col items-center gap-5 py-8 lg:flex-row lg:justify-between">
+          <ul className="flex flex-wrap justify-center gap-x-8 gap-y-2 font-heading text-sm italic text-brand-body">
+            <li>Instant download</li>
+            <li aria-hidden className="text-brand-gold">
+              ✦
+            </li>
+            <li>Yours to keep</li>
+            <li aria-hidden className="text-brand-gold">
+              ✦
+            </li>
+            <li>Free updates</li>
+          </ul>
+          <div className="w-full max-w-md">
+            <SearchAutocomplete variant="hero" />
           </div>
         </div>
       </section>
 
       {/* ------------------------------------------------------ featured */}
       {heroRow.length > 0 && (
-        <section className="container py-14">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl sm:text-3xl">
-                {featured.length > 0 ? 'Featured products' : 'Latest products'}
-              </h2>
-              <p className="mt-2 text-brand-body">Hand-picked, ready to download.</p>
-            </div>
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-1.5 font-heading text-sm font-bold uppercase tracking-wide text-brand-cta hover:underline"
-            >
-              Browse all
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          </div>
-
-          <div className="mt-8">
-            <ProductGrid products={heroRow} priorityCount={4} />
+        <section className="container py-16">
+          <SectionHeading
+            eyebrow="Staff picks"
+            title={featured.length > 0 ? 'Recommended reading' : 'New on the shelf'}
+            href="/products"
+            linkLabel="Browse the whole shop"
+          />
+          <div className="mt-10">
+            <ProductGrid products={heroRow} priorityCount={0} />
           </div>
         </section>
       )}
 
       {/* ---------------------------------------------------- categories */}
       {categories.length > 0 && (
-        <section className="border-y border-brand-tan bg-brand-cream/60 py-14">
+        <section className="reading-room border-y border-wood/25 py-16">
           <div className="container">
-            <h2 className="text-2xl sm:text-3xl">Browse by category</h2>
-            <p className="mt-2 text-brand-body">Find the format you need.</p>
+            <SectionHeading eyebrow="Find your aisle" title="Browse the sections" />
 
-            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {categories.map((c) => {
                 const Icon = ICONS[c.icon ?? ''] ?? FileText
                 return (
                   <Link
                     key={c.id}
                     href={`/products?category=${c.slug}`}
-                    className="group flex flex-col gap-3 rounded-lg border border-brand-tan bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-brand-cta hover:shadow-card-hover"
+                    className="group relative flex flex-col items-center gap-3 rounded-md border border-wood/30 bg-[#FBF5E8] px-5 pb-5 pt-6 text-center shadow-[0_1px_0_rgb(255_255_255/0.7)_inset,0_8px_18px_-12px_rgb(42_32_25/0.35)] transition-all hover:-translate-y-0.5 hover:border-brand-gold"
                   >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-md bg-brand-cream text-brand-cta transition-colors group-hover:bg-brand-cta group-hover:text-white">
-                      <Icon className="h-5 w-5" strokeWidth={2.25} aria-hidden />
-                    </span>
+                    {/* The brass label holder on a library shelf. */}
+                    <span aria-hidden className="absolute inset-x-6 top-0 h-[3px] rounded-b bg-gradient-to-r from-[#a97f3c] via-[#e2c27f] to-[#a97f3c]" />
+                    <Icon className="h-6 w-6 text-brand-gold transition-colors group-hover:text-brand-cta" strokeWidth={1.5} aria-hidden />
                     <div>
-                      <h3 className="text-base transition-colors group-hover:text-brand-cta">
-                        {c.name}
-                      </h3>
-                      <p className="mt-0.5 font-heading text-xs font-bold uppercase tracking-wide text-brand-body/70">
-                        {c.product_count} {c.product_count === 1 ? 'product' : 'products'}
+                      <h3 className="text-lg transition-colors group-hover:text-brand-cta">{c.name}</h3>
+                      <p className="mt-0.5 font-heading text-xs italic text-brand-body/70">
+                        {c.product_count} {c.product_count === 1 ? 'title' : 'titles'}
                       </p>
                     </div>
                   </Link>
@@ -178,28 +155,47 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* -------------------------------------------------- latest / empty */}
-      {hasCatalog ? (
-        featured.length > 0 && (
-          <section className="container py-14">
-            <h2 className="text-2xl sm:text-3xl">Just added</h2>
-            <div className="mt-8">
-              <ProductGrid products={latest} />
-            </div>
-          </section>
-        )
-      ) : (
-        <section className="container py-20 text-center">
-          <h2 className="text-2xl">The shelves are still being stocked</h2>
-          <p className="mx-auto mt-3 max-w-md text-brand-body">
-            No products are published yet. Add your first one from the admin panel and it will
-            appear here.
-          </p>
-          <Button asChild variant="outline" size="lg" className="mt-6">
-            <Link href="/admin">Go to admin</Link>
-          </Button>
+      {/* --------------------------------------------------------- latest */}
+      {hasCatalog && featured.length > 0 && (
+        <section className="container py-16">
+          <SectionHeading eyebrow="Fresh ink" title="Just added" />
+          <div className="mt-10">
+            <ProductGrid products={latest.slice(0, 8)} />
+          </div>
         </section>
       )}
     </>
+  )
+}
+
+function SectionHeading({
+  eyebrow,
+  title,
+  href,
+  linkLabel,
+}: {
+  eyebrow: string
+  title: string
+  href?: string
+  linkLabel?: string
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p className="font-heading text-xs font-semibold uppercase tracking-[0.28em] text-brand-gold">
+          {eyebrow}
+        </p>
+        <h2 className="mt-2 text-3xl sm:text-4xl">{title}</h2>
+      </div>
+      {href && linkLabel && (
+        <Link
+          href={href}
+          className="inline-flex items-center gap-1.5 font-heading text-sm italic text-brand-cta hover:underline"
+        >
+          {linkLabel}
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      )}
+    </div>
   )
 }
