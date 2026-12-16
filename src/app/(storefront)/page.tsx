@@ -53,13 +53,7 @@ export default async function HomePage() {
 
         <div className="container relative pb-12 pt-10 sm:pt-14">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand-heading/10 bg-white/60 px-3.5 py-1 font-heading text-xs text-brand-heading shadow-sm backdrop-blur">
-              Docsy
-              <span className="h-3 w-px bg-brand-heading/20" aria-hidden />
-              <span className="text-brand-body/80">The shelf</span>
-            </p>
-
-            <h1 className="mt-5 text-[40px] leading-[1.05] sm:text-6xl lg:text-[68px]">
+            <h1 className="text-[40px] leading-[1.05] sm:text-6xl lg:text-[68px]">
               The <em className="font-medium italic text-brand-cta">Working</em> Shelf
             </h1>
 
